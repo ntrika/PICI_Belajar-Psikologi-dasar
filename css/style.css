@@ -1,0 +1,403 @@
+/* =====================================================================
+   css/style.css  |  tampilan Picii versi desktop (efek kaca + blur)
+   Urutan bagian:
+   1 dasar & font | 2 efek kaca bersama | 3 layar pembuka | 4 beranda & daftar materi
+   5 materi | 6 kuis | 7 profil | 8 hasil | 9 navbar | 10 isi beranda perkenalan
+   11 animasi | 12 layar sempit
+   Cara baca: aturan yang sama dikumpulkan jadi satu, jadi tiap hal cukup diubah di SATU tempat.
+   Warna, radius, dan efek kaca ada di variables.css (var(--nama)).
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@400;600;800;900&display=swap');
+
+/* =============== 1. DASAR & FONT =============== */
+
+:root {
+  /* font judul/tombol: bulat & lucu. Poppins jadi cadangan kalau Fredoka gagal dimuat */
+  --font-lucu: 'Fredoka', 'Poppins', sans-serif;
+}
+
+/* "*" artinya untuk "semua elemen" ukuran termasuk padding+border, dan margin dimulai dari 0 */
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; }
+html { font-size: 17px; }            /* 1rem = 17px, jadi semua ukuran rem ikut sedikit membesar */
+
+body {
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  line-height: 1.6;
+  background: var(--cream) url("../images/bgwebpici.jpg") center / cover no-repeat fixed;   /* gambar latar*/
+  overflow: hidden;                  /* body tidak bergulir; yang bergulir adalah .page (supaya scrollTop di materi jalan) */
+}
+
+.app { height: 100vh; width: 100%; }
+
+/* .page = area yang bisa digulir. Isi dipusatkan dengan lebar maksimal --lebar.
+   padding atas 110px = ruang untuk navbar yang melayang di atas */
+.page {
+  height: 100vh;
+  overflow-y: auto;
+  padding: 110px max(28px, calc((100% - var(--lebar)) / 2)) 60px;
+  scroll-behavior: smooth;           /* klik "Kenalan dulu" menggulir pelan */
+  
+}
+/* Sembunyikan batang scroll .page tapi tetap bisa di-scroll */
+.page {
+  scrollbar-width: none;       /* Firefox */
+  -ms-overflow-style: none;    /* Edge/IE */
+}
+.page::-webkit-scrollbar {
+  display: none;               /* Chrome, Safari, Edge baru */
+}
+/* judul: semuanya tebal 700 dan rapat normal. Fontnya Fredoka (lihat daftar di bawah) */
+h1, h2, h3, .logo, .score { font-weight: 700; letter-spacing: .03em; }
+h2 { font-size: 2rem; margin-bottom: 8px; }
+h3 { font-size: 1.25rem; }
+
+/* semua elemen ini memakai font Fredoka. Elemen yang punya font sendiri (.btn, .chip, .kata b, ...) mengaturnya di aturannya masing-masing */
+h1, h2, h3, .logo, .brand, .cat, .pill, .score, .menu a, .user-name, .kicker, .back { font-family: var(--font-lucu); }
+
+/* ----- tombol ----- */
+.btn {                               /* tombol utama: biru */
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 30px;
+  border: 0; border-radius: var(--r-pill);
+  cursor: pointer;
+  font: 800 1rem var(--font-lucu);   /* tebal-ukuran-nama font dalam satu baris */
+  color: #fff; text-decoration: none;
+  background: linear-gradient(135deg, var(--blue-deep), #5b86c4);
+  box-shadow: 0 8px 22px rgba(60, 95, 147, .35);
+  transition: transform .2s, box-shadow .2s;
+}
+.btn:hover  { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(60, 95, 147, .42); }   /* naik sedikit dan ada bayangan biru dbwhnya */
+.btn:active { transform: translateY(0); }                                                      /* turun lagi saat ditekan */
+.btn-out    { color: var(--ink); background: var(--glass); }   /* tombol kedua: kaca (border/blur/bayangan ada di bagian 2) */
+
+.back { display: inline-block; margin-bottom: 18px; color: var(--blue-deep); font-weight: 800; text-decoration: none; }   /* link "← Kembali" */
+.back:hover { text-decoration: underline; }
+
+:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 3px; }   /* garis biru saat tombol/isian dipilih dengan keyboard */
+
+/* =============== 2. EFEK KACA BERSAMA ===============
+   Isi: garis tepi putih tipis + blur latar + bayangan.
+   Warna latar tiap elemen tetap diatur di aturannya sendiri. */
+.btn-out, .top, .mod, .card, #f, .profile-head,
+.fitur-card, .kata, .langkah li, .ajak {
+  border: 1px solid var(--glass-line);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  box-shadow: var(--shadow);
+}
+/* dua elemen kaca yang tidak punya bayangan */
+.chip, .msg {
+  border: 1px solid var(--glass-line);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+}
+
+/* =============== 3. LAYAR PEMBUKA (index.html) =============== */
+/* dua kolom: tulisan di kiri, maskot besar di kanan */
+.splash {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto auto auto 1fr;   /* baris kosong atas & bawah mendorong isi ke tengah */
+  align-content: stretch; justify-items: start;
+  column-gap: 60px; row-gap: 14px;
+  padding: 0 max(40px, calc((100% - var(--lebar)) / 2));
+}
+.splash .logo {                      /* tulisan "Picii" */
+  grid-column: 1; grid-row: 2;
+  font-size: clamp(4rem, 9vw, 7.5rem); font-weight: 900; line-height: 1; /* uk. dan ktblan tulisan */
+  color: var(--blue-deep); text-shadow: 4px 4px 0 var(--yellow); /* bayangan tulisan */
+}
+.splash .logo span { display: inline-block; animation: loncat .7s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(.9s + var(--i) * .12s); }   /* tiap huruf memantul bergantian (--i dari script index.html) */
+.splash .tagline {                   /* slogan: "diketik" dari kiri ke kanan */
+  grid-column: 1; grid-row: 3;
+  font-size: 1.35rem; font-weight: 600; color: var(--ink-soft);
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);      /* awalnya tersembunyi seluruhnya */
+  animation: ketik 1.5s steps(29) 1.9s forwards;
+}
+.splash .btn {                       /* tombol muncul paling akhir */
+  grid-column: 1; grid-row: 4; align-self: start; margin-top: 14px;
+  opacity: 0; animation: naik .7s ease 3.3s forwards;
+}
+
+/* maskot bulat: muncul membal lalu melayang pelan */
+.splash .mascot {
+  grid-column: 2; grid-row: 1 / 6; justify-self: center; align-self: center;
+  width: min(420px, 38vw); aspect-ratio: 1;
+  object-fit: contain;
+  animation: masuk 1.3s cubic-bezier(.2, .9, .25, 1.2) both, goyang 5s ease-in-out 1.3s infinite;
+}
+
+/* =============== 4. BERANDA & DAFTAR MATERI (daftar.html) =============== */
+.top {                               /* bar sapaan: foto + "Halo, ..." + bar progres */
+  display: flex; align-items: center; gap: 18px;
+  padding: 16px 24px; margin-bottom: 36px;
+  background: var(--glass); border-radius: var(--r-lg);
+}
+.avatar { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
+.hello  { flex: 1; font-size: 1.15rem; }
+
+.bar   { height: 12px; margin-top: 8px; border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.8); overflow: hidden; }   /* wadah bar progres */
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--pink), var(--yellow)); transition: width 1.2s ease; }   /* isinya; lebar diisi oleh JS */
+
+#list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }   /* kartu materi: otomatis jadi beberapa kolom */
+
+/* warna kartu bergantian (c0-c3 dari daftar.html). f0-f2 = warna 3 kartu fitur di beranda: nilainya sama, jadi digabung */
+.c0, .f0 { --tint: rgba(156, 195, 238, .45); }   /* biru */
+.c1, .f1 { --tint: rgba(255, 198, 214, .50); }   /* pink */
+.c2, .f2 { --tint: rgba(255, 227, 161, .55); }   /* kuning */
+.c3      { --tint: rgba(236, 214, 190, .55); }   /* cokelat muda */
+
+.mod {                               /* satu kartu materi */
+  position: relative; overflow: hidden;           /* overflow hidden: gambar besar tidak keluar dari kartu */
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 18px 18px 22px;
+  color: var(--ink); text-decoration: none;
+  border-radius: var(--r-lg);
+  background: var(--tint, var(--glass));
+  transition: transform .25s, box-shadow .25s;
+}
+
+/*ini yg bikin gerak klau kena mouse*/
+.mod:hover { transform: translateY(-8px) rotate(-.6deg); box-shadow: 0 20px 50px rgba(75, 52, 38, .18); }
+
+/* gambar kartu: dikunci setinggi 150px supaya seragam dan klik tidak "bocor" */
+.mod [class*="cover"], .mod [class*="gambar"] {   /* pembungkus gambar (dibuat gambar() di data.js) */
+  position: static; width: 100%; height: 150px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-md); overflow: hidden;
+  font-size: .8rem; color: var(--ink-soft); background: rgba(255, 255, 255, .6);
+}
+.mod img, .mod video, .mod svg {                  /* gambarnya sendiri. (video & svg boleh dihapus kalau data.js hanya membuat <img>) */
+  position: static; display: block;
+  width: 100%; max-width: 100%; height: 150px; margin: 0;
+  border-radius: var(--r-md); object-fit: cover; pointer-events: none;
+}
+
+.cat  { font-size: .85rem; font-weight: 800; color: var(--ink-soft); }   /* tulisan "Materi 1" */
+.pill { align-self: flex-start; margin-top: 8px; padding: 5px 14px; border-radius: var(--r-pill); font-size: .85rem; font-weight: 800; background: rgba(255, 255, 255, .8); }   /* "3 modul" / "Selesai" */
+
+/*tombol panah di card & klau mouse kena/hover*/
+.go   { position: absolute; right: 18px; bottom: 18px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; font-size: 1.2rem; color: #fff; background: var(--blue-deep); transition: transform .25s; }   /* tombol panah bulat */
+.mod:hover .go { transform: translateX(5px); }
+
+/* =============== 5. MATERI (materi.html) =============== */
+/* tata letak 2 kolom: kiri (.side) = judul + daftar modul, kanan = kartu isi lalu tombol */
+.page:has(#isi) {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  column-gap: 36px; align-items: start;
+}
+.page:has(#isi) > .side { grid-column: 1; grid-row: 1 / 4; }
+.page:has(#isi) > .card { grid-column: 2; grid-row: 1; }
+.page:has(#isi) > .row  { grid-column: 2; grid-row: 2; margin-top: 18px; }
+.page:has(#isi) .btn    { padding: 12px 26px; }   /* tombol di halaman ini sedikit lebih ramping */
+
+.side .back { margin-bottom: 14px; }
+#judul { font-size: 1.5rem; line-height: 1.25; }
+.desc  { max-width: 62ch; margin-bottom: 18px; font-size: .95rem; line-height: 1.55; color: var(--ink-soft); }
+
+.chips { display: flex; flex-direction: column; flex-wrap: wrap; gap: 8px; }   /* tombol modul tersusun ke bawah */
+.chip {
+  padding: 11px 18px; border-radius: var(--r-md);
+  text-align: left; cursor: pointer;
+  font: 800 .95rem var(--font-lucu); color: var(--ink);
+  background: var(--glass);
+  transition: transform .2s, background .2s;
+}
+.chip:hover { transform: translateY(-2px); }
+.chip.on { color: #fff; background: var(--blue-deep); border-color: var(--blue-deep); }   /* modul yang sedang dibuka */
+
+.card { padding: 28px 32px; border-radius: var(--r-lg); background: var(--glass-strong); }   /* kartu isi materi */
+.card h3 { font-size: 1.35rem; margin-bottom: 10px; }
+.intro { max-width: 70ch; font-size: 1rem; line-height: 1.7; }                                /* paragraf pengantar */
+
+/* langkah-langkah: nomor bulat warna-warni (nomor dihitung otomatis oleh CSS) */
+.steps { list-style: none; padding: 0; margin-top: 20px; max-width: 70ch; display: grid; gap: 14px; counter-reset: n; }
+.steps li {
+  position: relative; counter-increment: n;
+  padding: 12px 16px 12px 58px;      /* 58px kiri = ruang untuk nomor */
+  font-size: .97rem; line-height: 1.6;
+  border-radius: var(--r-md); background: rgba(255, 255, 255, .7);
+}
+.steps li::before {                  /* lingkaran nomor */
+  content: counter(n);
+  position: absolute; left: 15px; top: 11px; width: 28px; height: 28px;
+  display: grid; place-items: center; border-radius: 50%;
+  font-size: .9rem; font-weight: 900; background: var(--yellow);
+}
+.steps li:nth-child(3n+2)::before { background: var(--pink); }   /* urutan warna: kuning, pink, biru, ulang */
+.steps li:nth-child(3n)::before   { background: var(--blue); }
+
+.video { display: block; width: 100%; max-width: 560px; aspect-ratio: 16 / 9; border-radius: var(--r-md); background: #000; }
+.row   { display: flex; justify-content: space-between; gap: 16px; }   /* tombol Sebelumnya & Lanjut */
+
+/* =============== 6. KUIS (quiz.html) =============== */
+#f { max-width: 760px; padding: 32px 36px; border-radius: var(--r-lg); background: var(--glass-strong); }   /* formulir = kartu kaca (dipakai juga oleh profil) */
+
+.q { margin: 22px 0 10px; font-size: 1.03rem; font-weight: 800; }   /* teks soal */
+.q:first-child { margin-top: 0; }
+.opt {                               /* satu pilihan jawaban */
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; margin-bottom: 8px;
+  cursor: pointer; border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .45); border: 2px solid rgba(255, 255, 255, .6);
+  transition: background .2s, border-color .2s;
+}
+.opt:hover { background: rgba(255, 255, 255, .75); }
+.opt:has(input:checked) { border-color: var(--blue-deep); background: rgba(156, 195, 238, .4); }   /* pilihan yang dicentang */
+.opt input { width: 18px; height: 18px; accent-color: var(--blue-deep); }
+
+.feedback { min-height: 1.4em; margin-top: 14px; font-weight: 800; color: var(--blue-deep); }   /* tulisan kecil di bawah tombol (kuis & profil) */
+
+/* halaman kuis (punya .back dan #f): semua isi dipusatkan selebar kartu */
+.page:has(.back):has(#f) > * { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+.page:has(.back):has(#f) > .back { display: block; }    /* supaya sejajar dengan kartu */
+.page:has(.back):has(#f) h2 { text-align: center; }
+
+/* =============== 7. PROFIL (profil.html) =============== */
+/* dua kolom: kiri = kartu maskot, kanan = formulir. Keduanya di tengah layar */
+.page:has(.profile-head) { display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: start; align-content: center; }
+.page:has(.profile-head) #f { max-width: none; padding: 28px 34px; }
+
+.profile-head {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 40px 28px; text-align: center;
+  border-radius: var(--r-lg); background: var(--glass);
+}
+.profile-head img { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 5px solid #fff; animation: melayang 4s ease-in-out infinite; }
+
+.field { display: block; margin: 12px 0 5px; font-weight: 800; }   /* label isian */
+.input { width: 100%; padding: 12px 16px; border: 2px solid transparent; border-radius: var(--r-md); font: 600 1rem 'Poppins', sans-serif; color: var(--ink); background: rgba(255, 255, 255, .55); }
+.input:focus { outline: none; border-color: var(--blue-deep); background: #fff; }
+
+/* =============== 8. HASIL (hasil.html) =============== */
+.page:has(.score) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.page:has(.score) .btn { width: 280px; }
+.score { margin: 10px 0; font-size: clamp(5rem, 14vw, 9rem); line-height: 1; color: var(--blue-deep); text-shadow: 5px 5px 0 var(--yellow), 10px 10px 0 var(--pink); }   /* angka besar */
+.msg   { margin-bottom: 26px; padding: 14px 28px; font-size: 1.2rem; font-weight: 800; border-radius: var(--r-pill); background: var(--glass-strong); }                  /* kalimat semangat */
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }   /* kanvas konfeti menutupi layar tapi tidak bisa diklik */
+
+/* =============== 9. NAVBAR ATAS (dibuat oleh js/navbar.js) =============== */
+/* tiga bagian: kiri = logo + "Picii", tengah = menu, kanan = profil + nama */
+.topbar {
+  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30;
+  width: min(var(--lebar), calc(100% - 48px));
+  padding: 9px 12px 9px 18px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  border: 1px solid var(--glass-line); border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, .32);
+  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);   /* blur navbar sedikit beda dari kaca lain */
+  box-shadow: var(--shadow);
+}
+.brand { display: flex; align-items: center; gap: 10px; justify-self: start; font-size: 1.35rem; font-weight: 900; color: var(--blue-deep); text-decoration: none; }
+.brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; }
+
+.menu { display: flex; gap: 6px; padding: 5px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .4); }
+.menu a { display: flex; align-items: center; justify-content: center; gap: 8px; width: 130px; height: 40px; border-radius: var(--r-pill); font-weight: 800; color: var(--ink); text-decoration: none; transition: background .2s, color .2s; }
+.menu a:hover { background: rgba(255, 255, 255, .75); }
+.menu a.on    { color: #fffcfe; background: var(--blue-deep); }   /* menu yang sedang dibuka */
+
+.user { display: flex; align-items: center; gap: 10px; justify-self: end; padding: 4px 4px 4px 16px; border-radius: var(--r-pill); font-weight: 800; color: var(--ink); text-decoration: none; transition: background .2s; }
+.user:hover { background: rgba(255, 255, 255, .6); }
+.user.on    { color: #fff; background: var(--blue-deep); }
+.user-name  { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* nama panjang dipotong "..." */
+.user-ava   { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--ink); background: linear-gradient(135deg, var(--pink), var(--yellow)); }
+
+/* gaya garis semua ikon svg (navbar & kartu fitur): hanya garis, tanpa isi */
+.menu svg, .user svg, .ikon svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu svg, .user svg { width: 18px; height: 18px; }
+
+/* =============== 10. ISI BERANDA PERKENALAN (home.html) =============== */
+.blok { margin-top: 8px; scroll-margin-top: 100px; }   /* jarak antar bagian; scroll-margin = jarak aman dari navbar saat diklik */
+.blok h2, .ajak h2 { font-size: 1.9rem; }
+.blok h2 { margin-bottom: 10px; }
+.blok-desc { max-width: 60ch; margin-bottom: 24px; font-size: 1.1rem; line-height: 1.75; color: var(--ink-soft); }
+
+/* pembuka: tulisan kiri, maskot kanan */
+.hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: center; min-height: calc(100vh - 110px); }
+.kicker { display: inline-block; padding: 6px 18px; margin-bottom: 14px; border-radius: var(--r-pill); font-weight: 600; color: var(--ink); background: var(--yellow); }   /* "Halo, ...!" */
+.hero-title { margin-bottom: 14px; font-size: clamp(3.2rem, 4vw, 2.8rem); line-height: 1.1; color: var(--blue-deep); }
+.hero-sub { max-width: 30ch; margin-bottom: 26px; font-size: 1.4rem; line-height: 1.6; color: var(--ink-soft); }
+.hero-btns { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero-img {
+  justify-self: center; width: min(440px, 100%); aspect-ratio: 1;
+  object-fit: contain;
+  animation: goyang 5s ease-in-out infinite;
+}
+
+/* tiga kartu fitur (warna dari .f0-.f2 di bagian 4) */
+.fitur { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.fitur-card { padding: 26px; border-radius: var(--r-lg); background: var(--tint); }
+.fitur-card h3 { margin: 14px 0 6px; font-size: 1.3rem; }
+.fitur-card p  { line-height: 1.65; }
+.ikon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 16px; color: var(--blue-deep); background: rgba(255, 255, 255, .75); }
+.ikon svg { width: 26px; height: 26px; }
+
+/* rumus: Psyche + Logos = Psikologi */
+.rumus { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 18px 0 24px; }
+.rumus i { font-size: 2rem; font-weight: 700; font-style: normal; color: var(--blue-deep); }   /* tanda + dan = */
+.kata { display: flex; flex-direction: column; align-items: center; padding: 16px 30px; border-radius: var(--r-md); background: var(--glass-strong); }
+.kata b { font-family: var(--font-lucu); font-size: 1.5rem; font-weight: 600; }
+.kata span { color: var(--ink-soft); }
+.kata.hasil { background: rgba(255, 227, 161, .7); }   /* kotak "Psikologi" berwarna kuning */
+
+/* empat langkah belajar (nomor otomatis) */
+.langkah { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: n; }
+.langkah li { position: relative; counter-increment: n; display: flex; flex-direction: column; gap: 4px; padding: 64px 20px 22px; border-radius: var(--r-lg); background: var(--glass-strong); }
+.langkah li::before { content: counter(n); position: absolute; left: 20px; top: 18px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; font-family: var(--font-lucu); font-size: 1.1rem; font-weight: 700; background: var(--yellow); }
+.langkah li:nth-child(4n+2)::before { background: var(--pink); }   /* kuning, pink, biru, kuning */
+.langkah li:nth-child(4n+3)::before { background: var(--blue); }
+.langkah b { font-family: var(--font-lucu); font-size: 1.15rem; font-weight: 600; }
+.langkah span { line-height: 1.55; color: var(--ink-soft); }
+
+/* ajakan mulai + progres */
+.ajak { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 72px; padding: 36px 40px; border-radius: var(--r-lg); background: var(--glass-strong); }
+.ajak h2 { margin-bottom: 0; }
+.ajak p  { font-size: 1.1rem; }
+.ajak .bar { width: 100%; max-width: 520px; margin: 0 0 6px; }
+
+/* =============== 11. ANIMASI =============== */
+@keyframes melayang { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }                              /* naik-turun (foto profil) */
+@keyframes goyang   { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }   /* naik-turun + miring (maskot) */
+@keyframes masuk    { from { opacity: 0; transform: translateY(50px) scale(.3) rotate(-25deg); } to { opacity: 1; transform: none; } }   /* maskot muncul */
+@keyframes loncat   { from { opacity: 0; transform: translateY(40px) scale(.5); } to { opacity: 1; transform: none; } }              /* huruf "Picii" */
+@keyframes ketik    { to { clip-path: inset(0 0 0 0); } }                                                                           /* slogan terbuka dari kiri */
+@keyframes naik     { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }                       /* tombol mulai muncul */
+@keyframes muncul   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }                       /* kartu materi ganti modul */
+.muncul { animation: muncul .4s ease; }   /* class ini ditambah materi.html tiap ganti modul */
+
+/* orang yang mematikan animasi di perangkatnya: semua animasi & transisi dimatikan */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+  .splash .tagline { clip-path: none; }   /* supaya slogan tetap terlihat */
+  .splash .btn { opacity: 1; }            /* supaya tombol tetap terlihat */
+}
+
+/* =============== 12. LAYAR SEMPIT (jendela dikecilkan, <= 760px) =============== */
+@media (max-width: 760px) {
+  .splash { grid-template-columns: 1fr; justify-items: center; align-content: start; padding-top: 40px; text-align: center; }
+  .splash .mascot { grid-column: 1; grid-row: auto; order: -1; width: 220px; }   /* maskot pindah ke atas */
+  .splash .tagline { white-space: normal; }
+
+  #f { padding: 22px; }
+  .page:has(.profile-head), .page:has(#isi) { grid-template-columns: 1fr; }          /* 2 kolom jadi 1 */
+  .page:has(#isi) > * { grid-column: 1 !important; grid-row: auto !important; }
+  .side .chips { flex-direction: row; margin-bottom: 18px; }                          /* tombol modul berjajar ke samping */
+
+  .topbar { grid-template-columns: auto 1fr auto; }
+  .menu a { width: auto; padding: 0 14px; }
+  .user-name { display: none; }
+
+  .hero { grid-template-columns: 1fr; text-align: center; }
+  .hero-sub { margin-inline: auto; }
+  .hero-btns { justify-content: center; }
+  .hero-img { order: -1; width: 220px; }
+  .fitur, .langkah { grid-template-columns: 1fr; }
+
+}

@@ -1,0 +1,25 @@
+/* berkas: css/variables.css | isi: semua warna, ukuran, dan efek kaca (glass) di satu tempat.
+   kalau mau ganti warna, cukup ubah di sini. warna acuan: cokelat, biru soft, krem, kuning soft, pink. */
+:root {
+  /* warna utama */
+  --ink: #373f78;          /* cokelat tua: teks utama */
+  --ink-soft: #576195;     /* cokelat muda: teks pendukung */
+  --cream: #fbf3e4;        /* krem: latar belakang */
+  --blue: #c4dcf5;         /* biru soft */
+  --blue-deep: #203e6c;    /* biru tua: tombol dan tab aktif */
+  --yellow: #fce7b6;       /* kuning soft */
+  --pink: #ffc6d6;         /* pink soft */
+
+  /* efek kaca: putih transparan + blur */
+  --glass: rgba(255, 255, 255, .55);
+  --glass-strong: rgba(255, 255, 255, .42);   /* kartu besar: makin kecil angkanya makin bening */
+  --glass-line: rgba(255, 255, 255, .85);
+  --blur: blur(6px) saturate(120%);
+  --shadow: 0 12px 40px rgba(75, 52, 38, .12), inset 0 1px 0 rgba(255, 255, 255, .9);   /* garis terang tipis di tepi atas = kesan kaca */
+
+  /* bentuk */
+  --r-lg: 28px;
+  --r-md: 18px;
+  --r-pill: 999px;
+  --lebar: 1120px;         /* lebar isi halaman di desktop */
+}

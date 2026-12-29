@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: hasil.html | isi: menampilkan nilai kuis, kalimat semangat, hujan konfeti, dan suara.
+     kalau diubah: kalimat semangat dan batas nilai (100 dan 50) ada di script bawah;
+     banyaknya konfeti = angka di showConfetti(...). -->
+  <main class="app">
+    <div class="page">
+      <h2>Hasil belajar</h2>
+      <div class="score" id="score">-</div>
+      <p class="msg" id="msg">selesaikan kuis untuk melihat hasilnya.</p>
+      <a class="btn" id="ulang" href="daftar.html">Coba lagi</a>
+      <a class="btn btn-out" href="daftar.html" style="margin-top:10px">Kembali ke daftar materi</a>
+      <canvas id="confetti" aria-hidden="true"></canvas>
+    </div>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/confetti.js"></script>
+  <script>
+    const s = sessionStorage.getItem('piciiScore');
+    if (param('m')) $('#ulang').href = 'quiz.html?m=' + param('m');   // tombol "coba lagi" kembali ke kuis materi yang sama
+
+    if (s !== null) {
+      const nilai = Number(s);
+      $('#score').textContent = nilai + '/100';
+      if (nilai === 100) {                 // semua benar: konfeti banyak + suara meriah
+        $('#msg').textContent = 'kereeeen benar semuaa!.'; showConfetti(160); celebrateSound();
+      } else if (nilai >= 50) {            // setengah lebih benar: konfeti sedikit + satu nada
+        $('#msg').textContent = 'nicee! sdikit lagi sempurna.'; showConfetti(70); tone(784, 0.18);
+      } else {                             // kurang dari setengah: semangat saja
+        $('#msg').textContent = 'belum nihhh. yuk baca materinya lagi, kamu pasti bisa!.';
+      }
+    }
+    renderTopbar('materi');
+  </script>
+</body>
+
+</html>

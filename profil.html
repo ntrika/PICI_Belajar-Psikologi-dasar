@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: profil.html | isi: data pengguna (nama, usia, no HP orang tua), progres belajar dalam persen, tombol simpan dan keluar.
+     data disimpan di database lewat api/user.php, jadi tidak hilang saat di-refresh. -->
+  <main class="app">
+    <div class="page">
+      <div class="profile-head">
+        <img src="images/gmbriconic.png" alt="Picii">
+        <h2>Profil</h2>
+      </div>
+      <form id="f">
+        <label class="field" for="nama">Nama</label><input class="input" id="nama" autocomplete="name">
+        <label class="field" for="usia">Usia</label><input class="input" id="usia" type="number" min="1" max="120">
+        <label class="field" for="hp">No. HP orang tua</label><input class="input" id="hp" type="tel">
+        <label class="field">Progres belajar: <span id="persen"></span></label>
+        <div class="bar"><i id="bar"></i></div>
+        <button class="btn" style="width:100%;margin-top:20px">Simpan</button>
+        <button class="btn btn-out" id="keluar" type="button" style="width:100%;margin-top:10px">Keluar</button>
+        <p class="feedback" id="fb"></p>
+      </form>
+    </div>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    // isi formulir dengan data yang tersimpan
+    const p = getProfil();
+    $('#nama').value = p.nama || '';
+    $('#usia').value = p.usia || '';
+    $('#hp').value = p.hp_ortu || '';
+
+    // progres = materi selesai dibagi semua materi (sama seperti di beranda)
+    const persen = Math.round(Object.keys(getDone()).length / (MATERI.length || 1) * 100);
+    $('#persen').textContent = persen + '%';
+    setTimeout(() => { $('#bar').style.width = persen + '%'; }, 120);   // diisi sedikit terlambat supaya melebarnya terlihat pelan
+
+    // simpan: kirim ke server, lalu perbarui nama di navbar
+    $('#f').onsubmit = e => {
+      e.preventDefault();
+      const r = ambil('api/user.php', { aksi: 'simpan', nama: $('#nama').value.trim(), usia: $('#usia').value, hp_ortu: $('#hp').value.trim() });
+      if (r.error) { $('#fb').textContent = r.error; return; }
+      saya = r;
+      $('#fb').textContent = 'udah tersimpan picifreeeeens';
+      perbaruiTopbar();
+    };
+
+    // keluar: hapus sesi di server lalu ke halaman masuk
+    $('#keluar').onclick = () => { ambil('api/user.php', { aksi: 'keluar' }); pindah('masuk.html'); };
+
+    renderTopbar('profil');
+  </script>
+</body>
+
+</html>

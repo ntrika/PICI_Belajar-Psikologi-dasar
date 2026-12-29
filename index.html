@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pici</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: index.html | isi: layar pembuka berisi ikon picii dan tombol mulai.
+     kalau diubah: <h1> = nama aplikasi; <p> = slogan; ikon aplikasi diambil dari images/gmbriconic.png
+     (ganti gambarnya dengan menimpa berkas itu); href="home.html" = tujuan tombol. -->
+  <main class="app splash">
+    <h1 class="logo">Pici</h1>
+    <p class="tagline">ada banyak hal menarik di dalam diri kita. <br> yuk, temukan hal-hal baruu bersama pici!</p>
+    <img class="mascot" src="images/gmbriconic.png" alt="Ikon Picii">
+    <a class="btn" href="home.html">mulai</a>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+
+  //INI CONNECT KE JS DAN CSS UNTUK ANIMASI PICI DI AWAL
+  // LANGKAH 1: ambil elemen <h1 class="logo"> dari halaman, simpan di variabel "logo".
+  // ($ adalah fungsi buatanmu di app.js, sama dengan document.querySelector)
+  const logo = $('.logo');
+
+
+  // LANGKAH 2: (untuk screen reader) beri label "Pici" ke <h1>.
+  // Nanti hurufnya dipecah-pecah, jadi label ini membuat screen reader
+  // tetap membaca utuh "Pici". Tidak mengubah tampilan.
+  logo.setAttribute('aria-label', logo.textContent);
+
+
+  // LANGKAH 3: pecah teks jadi huruf-huruf.
+  // [...teks] mengubah "Pici" menjadi array: ["P", "i", "c", "i"]
+  const hurufHuruf = [...logo.textContent];
+
+
+  // LANGKAH 4: Beri tiap keping bingkai dan nomor urut.
+  // map = "kerjakan hal yang sama untuk setiap huruf di array".
+  //   h = hurufnya     (P, i, c, i)
+  //   i = nomor urutnya (0, 1, 2, 3)
+  // Hasilnya array berisi 4 teks HTML, contoh: '<span style="--i:0">P</span>'
+  const hurufDalamSpan = hurufHuruf.map((h, i) => {
+    return `<span aria-hidden="true" style="--i:${i}">${h}</span>`;
+  });
+
+
+  // LANGKAH 5: Pasang keping-keping itu kembali biar enak diliat user,
+  // lalu masukkan ke dalam <h1> sebagai isi barunya.
+  // Setelah ini, CSS bisa menganimasikan tiap huruf satu per satu.
+  logo.innerHTML = hurufDalamSpan.join('');
+
+</script>
+</body>
+
+</html>

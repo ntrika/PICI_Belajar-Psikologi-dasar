@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: daftar.html | isi: daftar materi. ada sapaan memakai nama panggilan dari halaman profil, bar progres,
+     dan satu kartu untuk tiap materi (dibuat otomatis dari js/data.js).
+     kalau diubah: tulisan sapaan dan judul besar ada di bawah. foto bulat = images/gmbriconic.png,
+     gambar kartu = nama di kolom cover pada js/data.js -->
+  <main class="app">
+    <div class="page">
+      <div class="top">
+        <img class="avatar" src="images/gmbriconic.png" alt="Picii">
+        <div class="hello">
+          <b id="salam"></b>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+      </div>
+      <div id="list"></div>
+    </div>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    const p = getProfil(), done = getDone();
+
+    // sapaan memakai nama panggilan, kalau kosong/|| pakai nama, kalau kosong juga pakai "picifreens"
+    $('#salam').textContent = 'Halo, ' + (p.panggilan || p.nama || 'picifreens') + '!';
+
+    // satu kartu untuk satu materi. warnanya bergantian c0 sampai c3 (lihat style.css bagian 5)
+    $('#list').innerHTML = MATERI.map((m, i) => `
+      <a class="mod c${i % 4}" href="materi.html?m=${m.id}">
+        ${gambar(m.cover, 'cover')}<div class="cat">Materi ${m.id}</div><h3>${m.title}</h3>
+        <span class="pill">${done[m.id] ? 'Selesai' : m.moduls.length + ' modul'}</span><span class="go">→</span>
+      </a>`).join('');
+
+    // bar progres: lebarnya = materi selesai dibagi semua materi. diisi sedikit terlambat supaya melebarnya terlihat pelan
+    const persen = Object.keys(done).length / MATERI.length * 100 + '%';
+    setTimeout(() => { $('#bar').style.width = persen; }, 120);
+
+    renderTopbar('materi');
+  </script>
+</body>
+
+</html>

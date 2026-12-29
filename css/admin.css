@@ -1,0 +1,15 @@
+/* berkas: css/admin.css | isi: tambahan gaya khusus halaman admin (menu atas, tabel, form). sisanya memakai style.css */
+.page { padding-top: 36px; }                         /* admin tidak punya navbar melayang, jadi jarak atas lebih kecil */
+.card { margin-bottom: 22px; }
+
+.anav { display: flex; align-items: center; gap: 22px; margin-bottom: 24px; padding: 12px 22px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .5); }
+.anav a { font-weight: 800; color: var(--blue-deep); text-decoration: none; }
+.anav a:hover { text-decoration: underline; }
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }   /* 4 kartu angka dashboard */
+.tabel { width: 100%; border-collapse: collapse; }
+.tabel th, .tabel td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(75, 52, 38, .12); }
+.tabel .btn { padding: 6px 16px; font-size: .9rem; }
+
+textarea.input { min-height: 90px; resize: vertical; }
+.pil { display: flex; align-items: center; gap: 10px; margin-top: 6px; }   /* satu baris pilihan jawaban: bulatan + isian */

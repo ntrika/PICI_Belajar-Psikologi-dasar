@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: masuk.html | isi: masuk (nama + password) atau daftar baru (ditambah usia dan no HP orang tua).
+     tombol kecil di bawah menukar antara bentuk "Masuk" dan "Daftar". data dikirim ke api/user.php. -->
+  <main class="app">
+    <div class="page">
+      <div class="profile-head">
+        <img src="images/gmbriconic.png" alt="Picii">
+        <h2 id="judul">Masuk</h2>
+      </div>
+      <form id="f">
+        <label class="field" for="nama">Nama</label><input class="input" id="nama" autocomplete="username">
+        <label class="field" for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password">
+        <div id="extra" hidden>   <!-- hanya tampil saat mendaftar -->
+          <label class="field" for="usia">Usia</label><input class="input" id="usia" type="number" min="1" max="120">
+          <label class="field" for="hp">No. HP orang tua</label><input class="input" id="hp" type="tel">
+        </div>
+        <button class="btn" id="kirim" style="width:100%;margin-top:20px">Masuk</button>
+        <button class="btn btn-out" id="ganti" type="button" style="width:100%;margin-top:10px">Belum punya akun? Daftar</button>
+        <p class="feedback" id="fb"></p>
+      </form>
+    </div>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let daftar = false;   // false = bentuk Masuk, true = bentuk Daftar
+
+    // tombol kecil: tukar bentuk Masuk <-> Daftar
+    $('#ganti').onclick = () => {
+      daftar = !daftar;
+      $('#extra').hidden = !daftar;
+      $('#judul').textContent = $('#kirim').textContent = daftar ? 'Daftar' : 'Masuk';
+      $('#ganti').textContent = daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar';
+    };
+
+    // kirim ke server. kalau ada error, tampilkan; kalau berhasil, ke beranda
+    $('#f').onsubmit = e => {
+      e.preventDefault();
+      const r = ambil('api/user.php', {
+        aksi: daftar ? 'daftar' : 'masuk',
+        nama: $('#nama').value.trim(), password: $('#pw').value,
+        usia: $('#usia').value, hp_ortu: $('#hp').value.trim()
+      });
+      if (r.error) $('#fb').textContent = r.error; else pindah('home.html');
+    };
+  </script>
+</body>
+
+</html>

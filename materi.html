@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Materi - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- halaman belajar untuk satu materi.
+       materi yang dibuka ditentukan dari alamatnya: materi.html?m=2 berarti materi nomor 2.
+       tulisan materinya tidak ada di sini, semuanya ada di js/data.js -->
+  <main class="app">
+    <div class="page">
+
+      <!-- bagian kiri: kembali, judul, deskripsi, dan daftar modul -->
+      <div class="side">
+        <a class="back" href="daftar.html">← Daftar materi</a>   <!-- klik = kembali ke daftar materi -->
+
+        <!-- tiga tempat kosong ini diisi oleh script di bawah: judul, deskripsi, dan tombol modul -->
+        <h2 id="judul"></h2>
+        <p class="desc" id="desc"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <!-- kartu berisi penjelasan. isinya ganti-ganti sesuai modul yang dipilih -->
+      <article class="card" id="isi"></article>
+
+      <!-- dua tombol di paling bawah -->
+      <div class="row">
+        <button class="btn btn-out" id="prev">← Sebelumnya</button>
+        <button class="btn" id="next"></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- berkas bantu, urutannya jangan ditukar -->
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/data.js"></script>
+
+  <script>
+    // 1. ambil materi yang mau ditampilkan (kalau tidak ketemu, pakai materi pertama)
+    const materi = MATERI.find(x => x.id == param('m')) || MATERI[0];
+    const jumlahModul = materi.moduls.length;   // ada berapa modul di materi ini
+    let nomor = 0;                              // sedang di modul nomor berapa (0 = modul 1, 1 = modul 2, dst)
+                                                // kalau nomor sama dengan jumlahModul, berarti sedang di kesimpulan
+
+    // 2. isi judul dan deskripsi
+    $('#judul').textContent = materi.id + '. ' + materi.title;
+    $('#desc').textContent = materi.desc;
+
+    // 3. buat tombol modul: "Modul 1", "Modul 2", ... lalu "Kesimpulan"
+    //    .map() = buat satu tombol untuk tiap modul, .join('') = gabungkan jadi satu tulisan HTML
+    $('#chips').innerHTML =
+      materi.moduls.map((_, n) => `<button class="chip" data-n="${n}">Modul ${n + 1}</button>`).join('') +
+      `<button class="chip" data-n="${jumlahModul}">Kesimpulan</button>`;
+
+    // 4. fungsi untuk menampilkan modul yang sedang dibuka
+    function tampilkan() {
+
+      // tombol modul yang sedang dibuka dinyalakan (biru tua), yang lain dimatikan
+      document.querySelectorAll('.chip').forEach((tombol, n) => tombol.classList.toggle('on', n === nomor));
+
+      if (nomor < jumlahModul) {
+        // masih di modul: tampilkan judul, pengantar, dan langkah-langkah
+        const modul = materi.moduls[nomor];
+        $('#isi').innerHTML = `<h3>${modul.judul}</h3>
+          <p class="intro">${modul.intro}</p>
+          <ol class="steps">${modul.langkah.map(teks => `<li>${teks}</li>`).join('')}</ol>`;
+        $('#next').textContent = 'Lanjut';
+      } else {
+        // sudah di kesimpulan: tampilkan tulisan kesimpulan dan videonya
+        // nama video otomatis: materi 1 = video/video1.mp4, materi 2 = video/video2.mp4, dst
+        $('#isi').innerHTML = `<h3>Kesimpulan</h3>
+          <p class="intro">${materi.kesimpulan}</p>
+          <video class="video" controls src="video/video${materi.id}.mp4" style="margin-top:12px"></video>`;
+        $('#next').textContent = 'Kerjakan kuis';
+        markDone(materi.id);   // catat materi ini sudah selesai (muncul sebagai "Selesai" di daftar materi)
+      }
+
+      // tombol "sebelumnya" disembunyikan kalau masih di modul pertama
+      $('#prev').style.visibility = nomor === 0 ? 'hidden' : 'visible';
+
+      // supaya kartu muncul pelan setiap ganti modul (tiga baris ini jangan diubah)
+      $('#isi').classList.remove('muncul');
+      void $('#isi').offsetWidth;
+      $('#isi').classList.add('muncul');
+
+      // halaman digulir ke paling atas
+      $('.page').scrollTop = 0;
+    }
+
+    // 5. saat tombol modul diklik, langsung pindah ke modul itu
+    $('#chips').onclick = e => {
+      if (e.target.dataset.n) {
+        nomor = Number(e.target.dataset.n);
+        tampilkan();
+      }
+    };
+
+    // 6. saat tombol "sebelumnya" diklik, mundur satu modul
+    $('#prev').onclick = () => { nomor--; tampilkan(); };
+
+    // 7. saat tombol biru diklik: maju satu modul, atau ke halaman kuis kalau sudah di kesimpulan
+    $('#next').onclick = () => {
+      if (nomor < jumlahModul) {
+        nomor++;
+        tampilkan();
+      } else {
+        pindah('quiz.html?m=' + materi.id);
+      }
+    };
+
+    // 8. dijalankan sekali saat halaman dibuka: tampilkan modul 1 dan pasang navbar
+    tampilkan();
+    renderTopbar('materi');
+  </script>
+</body>
+
+</html>

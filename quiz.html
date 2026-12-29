@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis - Picii</title>
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <!-- berkas: quiz.html | isi: kuis pilihan ganda untuk satu materi (soalnya diambil dari js/data.js).
+     nilai 0 sampai 100 disimpan sebentar lalu halaman pindah ke hasil.html.
+     kalau diubah: soal diubah di data.js. rumus nilai ada di baris "const skor" di bawah. -->
+  <main class="app">
+    <div class="page">
+      <a class="back" id="kembali" href="home.html">← Kembali</a>
+      <h2>Kuis</h2>
+      <form id="f"></form>
+    </div>
+  </main>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/navbar.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    const m = MATERI.find(x => x.id == param('m')) || MATERI[0];
+    $('#kembali').href = 'materi.html?m=' + m.id;
+
+    // buat semua soal dan pilihannya. name="q0", "q1", ... supaya tiap soal hanya boleh satu jawaban
+    $('#f').innerHTML = m.quiz.map((s, n) => `<div class="q">${n + 1}. ${s.q}</div>` +
+      s.o.map((t, j) => `<label class="opt"><input type="radio" name="q${n}" value="${j}">${t}</label>`).join('')).join('') +
+      `<button class="btn" style="width:100%;margin-top:18px">Periksa jawaban</button><p class="feedback" id="fb"></p>`;
+
+    // saat tombol "periksa jawaban" ditekan
+    $('#f').onsubmit = e => {
+      e.preventDefault();
+      const d = new FormData(e.target);
+      // semua soal harus sudah dijawab
+      if (m.quiz.some((_, n) => !d.has('q' + n))) { $('#fb').textContent = 'jawab semua pertanyaan dulu yach.'; return; }
+      // hitung jawaban yang benar lalu ubah jadi nilai 0 sampai 100
+      const benar = m.quiz.filter((s, n) => Number(d.get('q' + n)) === s.a).length;
+      const skor = Math.round(benar / m.quiz.length * 100);
+      sessionStorage.setItem('piciiScore', skor);
+      pindah('hasil.html?m=' + m.id);
+    };
+    renderTopbar('materi');
+  </script>
+</body>
+
+</html>
